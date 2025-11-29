@@ -1,0 +1,431 @@
+# HTML template (embedded for simplicity)
+HTML_TEMPLATE = '''<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Value Setter & Temperature Monitor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .slider-container {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .value-display {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 15px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        /* Temperature Gauge Styles */
+        .gauge-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .gauge {
+            position: relative;
+            width: 200px;
+            height: 200px;
+        }
+        
+        .gauge-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #4299e1 0%,
+                #48bb78 25%,
+                #ecc94b 50%,
+                #ed8936 75%,
+                #e53e3e 100%
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        
+        .gauge-inner {
+            width: 75%;
+            height: 75%;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+        
+        .temperature-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #333;
+            line-height: 1;
+        }
+        
+        .temperature-unit {
+            font-size: 18px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .temperature-label {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .temperature-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+            width: 100%;
+        }
+        
+        .temp-stat {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .temp-stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .temp-stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-connected {
+            background: #48bb78;
+        }
+        
+        .status-disconnected {
+            background: #e53e3e;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .last-update {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Value Setter Section -->
+        <div class="container">
+            <h1>Set Your Value</h1>
+            <form id="valueForm">
+                <div class="form-group">
+                    <label for="valueSlider">Choose a value (0-100):</label>
+                    <div class="slider-container">
+                        <input type="range" id="valueSlider" name="value" min="0" max="100" value="{{ current_value }}">
+                    </div>
+                    <div class="value-display" id="valueDisplay">{{ current_value }}</div>
+                </div>
+                <button type="submit" id="submitBtn">Send to Backend</button>
+            </form>
+            <div id="message" class="message" style="display: none;"></div>
+        </div>
+
+        <!-- Temperature Gauge Section -->
+        <div class="container">
+            <h1>
+                Temperature Monitor
+                <span class="status-indicator status-connected" id="statusIndicator"></span>
+            </h1>
+            <div class="gauge-container">
+                <div class="gauge">
+                    <div class="gauge-circle">
+                        <div class="gauge-inner">
+                            <div class="temperature-value" id="tempValue">--</div>
+                            <div class="temperature-unit">°C</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="temperature-label">Current Temperature</div>
+                
+                <div class="temperature-info">
+                    <div class="temp-stat">
+                        <div class="temp-stat-label">Min</div>
+                        <div class="temp-stat-value" id="minTemp">--</div>
+                    </div>
+                    <div class="temp-stat">
+                        <div class="temp-stat-label">Max</div>
+                        <div class="temp-stat-value" id="maxTemp">--</div>
+                    </div>
+                </div>
+                
+                <div class="last-update" id="lastUpdate">Waiting for data...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Value Slider Code
+        const slider = document.getElementById('valueSlider');
+        const valueDisplay = document.getElementById('valueDisplay');
+        const form = document.getElementById('valueForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageDiv = document.getElementById('message');
+
+        slider.addEventListener('input', function() {
+            valueDisplay.textContent = this.value;
+        });
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const value = parseInt(slider.value);
+            
+            submitBtn.textContent = 'Sending...';
+            submitBtn.classList.add('loading');
+            messageDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch('/set_value', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ value: value })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage(`Success! Value ${value} sent to backend.`, 'success');
+                } else {
+                    showMessage(data.error || 'An error occurred', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error: Could not connect to backend', 'error');
+            } finally {
+                submitBtn.textContent = 'Send to Backend';
+                submitBtn.classList.remove('loading');
+            }
+        });
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // Temperature Gauge Code
+        const tempValue = document.getElementById('tempValue');
+        const minTemp = document.getElementById('minTemp');
+        const maxTemp = document.getElementById('maxTemp');
+        const lastUpdate = document.getElementById('lastUpdate');
+        const statusIndicator = document.getElementById('statusIndicator');
+
+        let minRecorded = null;
+        let maxRecorded = null;
+
+        async function fetchTemperature() {
+            try {
+                const response = await fetch('/get_temperature');
+                const data = await response.json();
+                
+                if (response.ok && data.temperature !== null) {
+                    const temp = parseFloat(data.temperature).toFixed(1);
+                    tempValue.textContent = temp;
+                    
+                    // Update min/max
+                    if (minRecorded === null || temp < minRecorded) {
+                        minRecorded = temp;
+                        minTemp.textContent = minRecorded + '°C';
+                    }
+                    if (maxRecorded === null || temp > maxRecorded) {
+                        maxRecorded = temp;
+                        maxTemp.textContent = maxRecorded + '°C';
+                    }
+                    
+                    // Update status
+                    statusIndicator.className = 'status-indicator status-connected';
+                    
+                    // Update timestamp
+                    const now = new Date();
+                    lastUpdate.textContent = `Last update: ${now.toLocaleTimeString()}`;
+                } else {
+                    throw new Error('No temperature data');
+                }
+            } catch (error) {
+                console.error('Error fetching temperature:', error);
+                statusIndicator.className = 'status-indicator status-disconnected';
+                lastUpdate.textContent = 'Connection error';
+            }
+        }
+
+        // Fetch temperature every 2 seconds
+        fetchTemperature();
+        setInterval(fetchTemperature, 2000);
+    </script>
+</body>
+</html>'''
