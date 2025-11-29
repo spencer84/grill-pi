@@ -1,5 +1,4 @@
-# HTML template (embedded for simplicity)
-HTML_TEMPLATE = '''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -9,27 +8,28 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
         body {
             font-family: Arial, sans-serif;
             padding: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #ea6666 0%, #721717 100%);
             min-height: 100vh;
         }
         
         .main-container {
-            max-width: 1200px;
+            max-width: 600px;
             margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-        }
-        
-        @media (max-width: 768px) {
-            .main-container {
-                grid-template-columns: 1fr;
-            }
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
         
         .container {
             background: white;
-            padding: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .slider-container-section {
+            background: white;
+            padding: 20px 25px;
             border-radius: 15px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
@@ -37,12 +37,20 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
         h1 {
             text-align: center;
             color: #333;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             font-size: 24px;
         }
         
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 10px;
         }
         
         label {
@@ -54,7 +62,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
         
         .slider-container {
             position: relative;
-            margin: 20px 0;
+            margin: 10px 0;
         }
         
         input[type="range"] {
@@ -72,7 +80,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            background: #667eea;
+            background: #886b6b;
             cursor: pointer;
         }
         
@@ -80,18 +88,18 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             width: 20px;
             height: 20px;
             border-radius: 50%;
-            background: #667eea;
+            background: #886b6b;
             cursor: pointer;
             border: none;
         }
         
         .value-display {
             text-align: center;
-            font-size: 24px;
+            font-size: 20px;
             font-weight: bold;
-            color: #667eea;
-            margin: 15px 0;
-            padding: 10px;
+            color: #886b6b;
+            margin: 10px 0 5px 0;
+            padding: 8px;
             background: #f8f9fa;
             border-radius: 8px;
         }
@@ -119,11 +127,12 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
         }
         
         .message {
-            margin-top: 15px;
-            padding: 10px;
+            margin-top: 10px;
+            padding: 8px;
             border-radius: 5px;
             text-align: center;
             font-weight: bold;
+            font-size: 14px;
         }
         
         .success {
@@ -149,7 +158,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 10px;
         }
         
         .gauge {
@@ -214,7 +223,7 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 15px;
-            margin-top: 30px;
+            margin-top: 20px;
             width: 100%;
         }
         
@@ -274,22 +283,6 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
 </head>
 <body>
     <div class="main-container">
-        <!-- Value Setter Section -->
-        <div class="container">
-            <h1>Set Your Value</h1>
-            <form id="valueForm">
-                <div class="form-group">
-                    <label for="valueSlider">Choose a value (0-100):</label>
-                    <div class="slider-container">
-                        <input type="range" id="valueSlider" name="value" min="0" max="100" value="{{ current_value }}">
-                    </div>
-                    <div class="value-display" id="valueDisplay">{{ current_value }}</div>
-                </div>
-                <button type="submit" id="submitBtn">Send to Backend</button>
-            </form>
-            <div id="message" class="message" style="display: none;"></div>
-        </div>
-
         <!-- Temperature Gauge Section -->
         <div class="container">
             <h1>
@@ -321,27 +314,38 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
                 <div class="last-update" id="lastUpdate">Waiting for data...</div>
             </div>
         </div>
+
+        <!-- Value Slider Section -->
+        <div class="slider-container-section">
+            <h2>Control Value</h2>
+            <form id="valueForm">
+                <div class="form-group">
+                    <label for="valueSlider">Set value (0-100):</label>
+                    <div class="slider-container">
+                        <input type="range" id="valueSlider" name="value" min="0" max="100" value="{{ current_value }}">
+                    </div>
+                    <div class="value-display" id="valueDisplay">{{ current_value }}</div>
+                </div>
+            </form>
+            <div id="message" class="message" style="display: none;"></div>
+        </div>
     </div>
 
     <script>
         // Value Slider Code
         const slider = document.getElementById('valueSlider');
         const valueDisplay = document.getElementById('valueDisplay');
-        const form = document.getElementById('valueForm');
-        const submitBtn = document.getElementById('submitBtn');
         const messageDiv = document.getElementById('message');
 
+        // Update display when slider moves
         slider.addEventListener('input', function() {
             valueDisplay.textContent = this.value;
         });
 
-        form.addEventListener('submit', async function(e) {
-            e.preventDefault();
+        // Send value when slider is released
+        slider.addEventListener('change', async function() {
+            const value = parseInt(this.value);
             
-            const value = parseInt(slider.value);
-            
-            submitBtn.textContent = 'Sending...';
-            submitBtn.classList.add('loading');
             messageDiv.style.display = 'none';
             
             try {
@@ -356,15 +360,12 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
                 const data = await response.json();
                 
                 if (response.ok) {
-                    showMessage(`Success! Value ${value} sent to backend.`, 'success');
+                    showMessage(`Value ${value} sent successfully!`, 'success');
                 } else {
                     showMessage(data.error || 'An error occurred', 'error');
                 }
             } catch (error) {
                 showMessage('Network error: Could not connect to backend', 'error');
-            } finally {
-                submitBtn.textContent = 'Send to Backend';
-                submitBtn.classList.remove('loading');
             }
         });
 
@@ -428,4 +429,4 @@ HTML_TEMPLATE = '''<!DOCTYPE html>
         setInterval(fetchTemperature, 2000);
     </script>
 </body>
-</html>'''
+</html>
