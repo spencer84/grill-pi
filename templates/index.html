@@ -424,9 +424,30 @@
             }
         }
 
+        async function fetchDesiredTemperatureSetting() {
+            // There are multiple points of input for settting the desired temp
+            // This can be set from any device connected to the web app
+            // or manually from the rotary encoder. Poll this setting to update on the web app.
+            try {
+                const response = await fetch('/get_value');
+                const data = await response.json();
+
+                // Update slider
+                slider.value = data.value;
+                slider.dispatchEvent(new Event('input'))
+            }
+            catch (error) {
+                console.error('Error f:', error);
+                lastUpdate.textContent = 'Connection error';
+            }
+
+        }
+
         // Fetch temperature every 2 seconds
         fetchTemperature();
+        fetchDesiredTemperatureSetting();
         setInterval(fetchTemperature, 2000);
+        setInterval(fetchDesiredTemperatureSetting, 2000);
     </script>
 </body>
 </html>
